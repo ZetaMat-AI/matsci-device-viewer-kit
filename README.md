@@ -1,29 +1,31 @@
+<img src="https://raw.githubusercontent.com/ZetaMat-AI/matsci-device-viewer-kit/main/docs/assets/logo.svg" width="52" height="52" align="left" alt="@zetamat-ai/matsci-device-viewer-kit logo" />
+
 # @zetamat-ai/matsci-device-viewer-kit
 
-[English](./README.md) | [简体中文](./README.zh-CN.md)
+[English](./README.md) · [简体中文](./README.zh-CN.md)
 
-Interactive React and Three.js 3D vertical device stack schematic viewer for perovskite solar cells, OLEDs, multilayer RGB LEDs, crossbar electrode arrays, graded nanowires, and thin-film semiconductor architectures.
+[![npm](https://img.shields.io/npm/v/%40zetamat-ai%2Fmatsci-device-viewer-kit?style=flat-square)](https://www.npmjs.com/package/@zetamat-ai/matsci-device-viewer-kit)
+[![Storybook](https://img.shields.io/badge/Storybook-Live%20Demo-ff4785?style=flat-square)](https://zetamat-ai.github.io/matsci-device-viewer-kit/)
+[![CI](https://img.shields.io/github/actions/workflow/status/ZetaMat-AI/matsci-device-viewer-kit/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/ZetaMat-AI/matsci-device-viewer-kit/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/License-MITNC--1.0-dc2626?style=flat-square)](./LICENSE)
+
+Interactive **React + Three.js** 3D vertical device stack viewer for perovskite solar cells, OLEDs, multilayer LEDs, crossbar electrode arrays, and thin-film semiconductors.
+
+- **Live Storybook Demo**: https://zetamat-ai.github.io/matsci-device-viewer-kit/ · **AI Agents**: [llms.txt](https://zetamat-ai.github.io/matsci-device-viewer-kit/llms.txt)
 
 ## Highlights
 
-- **Orthographic 3D Device Stack**: Proportional visual layer thickness mapping, interactive layer & in-plane region selection, explode/collapse tweening (`prefers-reduced-motion` aware), drawer-pull highlight, high-DPI `CanvasTexture` surface labels, and `light` / `dark` theme lighting.
-- **Rich Architectural Primitives**: Supports solid films, horizontal composition gradients (`gradient`), quantum-dot / phosphor particle dispersions (`particle`), crossbar `line-array` and `pixel-array` patterned electrodes, transparent encapsulants, and emissive LED layers.
-- **Wide Three.js Peer Compatibility**: Supports **`three` `>=0.152.0 <0.195.0`** (`r152` through `r194+`) with automatic sRGB color-space / physical light-intensity normalization (`threeCompat.ts`) and deterministic on-demand rendering + complete GPU resource disposal.
+- **Orthographic 3D Stack Inspection**: Proportional visual thickness mapping, click-to-pull layer selection, explode/collapse tweening, high-DPI surface labels, and `light` / `dark` themes.
+- **Rich Thin-Film Primitives**: Solid slabs, in-plane composition gradients (`gradient`), quantum-dot/phosphor dispersions (`particle`), `line-array` / `pixel-array` electrodes, transparent encapsulants, and emissive layers.
+- **Wide Three.js Compatibility**: Supports `three >=0.152.0 <0.195.0` with unified sRGB color-space & physical light calibration, on-demand rendering, and full GPU disposal.
 
 ## Installation
 
 ```bash
-pnpm add @zetamat-ai/matsci-device-viewer-kit react react-dom three
-
-# Internal @gnosys mirror registry consumers:
-# pnpm add @gnosys/matsci-device-viewer-kit react react-dom three
+pnpm add @zetamat-ai/matsci-device-viewer-kit three
 ```
 
-Import the scoped stylesheet once in your host application:
-
-```ts
-import '@zetamat-ai/matsci-device-viewer-kit/style.css';
-```
+Peer dependencies: `react >=18 <20`, `react-dom >=18 <20`, `three >=0.152.0 <0.195.0`.
 
 ## Quick Start
 
@@ -41,50 +43,43 @@ const layers: DeviceStructureLayerSpec[] = [
     segmentHeight: 0.5,
     displayColor: 0xdae8fc,
     physics: {
-      typicalMaterial: 'SiO2 Glass',
+      typicalMaterial: 'SiO2',
       energyLevelOrWorkfunction: null,
       typicalThicknessRange: '0.5 mm',
     },
-    functionality: 'Rigid optical substrate and mechanical support.',
+    functionality: 'Rigid optical substrate.',
   },
   {
     id: 'ito',
-    name: 'ITO Transparent Anode',
+    name: 'ITO Anode',
     segmentHeight: 0.18,
     displayColor: 0x93c5fd,
     physics: {
       typicalMaterial: 'In2O3:Sn',
       energyLevelOrWorkfunction: '-4.7 eV',
-      typicalThicknessRange: '120–150 nm',
+      typicalThicknessRange: '150 nm',
     },
-    functionality: 'Transparent conductive front electrode.',
+    functionality: 'Transparent front electrode.',
   },
 ];
 
-export function PerovskiteStackView() {
-  return <DeviceStructureViewer layers={layers} minHeightPx={540} themeMode="light" />;
+export function DeviceCard() {
+  return <DeviceStructureViewer layers={layers} minHeightPx={520} themeMode="light" />;
 }
 ```
 
-## Dual Registry Publishing (`@zetamat-ai` & `@gnosys`)
+## Subpath Exports
 
-- **Public npm (`@zetamat-ai/matsci-device-viewer-kit`)**: `pnpm release:publish:npm`
-- **Internal mirror (`@gnosys/matsci-device-viewer-kit`)**: copy `.env.publish.example` to `.env.publish.local` (`MIRROR_SCOPE=@gnosys`) and run `pnpm release:publish:mirror`.
+| Subpath                                               | Contents                                                                                            |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `@zetamat-ai/matsci-device-viewer-kit` (or `/viewer`) | `DeviceStructureViewer`, `DeviceStructureCanvas`, `DeviceStructureLayerSpec`, `threeCompat` helpers |
+| `@zetamat-ai/matsci-device-viewer-kit/style.css`      | Scoped `.mdvk-*` stylesheet (`light` & `dark` themes)                                               |
 
-## Toolchain & Verification
+## ZetaMat-AI MatSci Ecosystem & License
 
-Built with **Vite+ (`vp`)** and **Storybook 11**:
+- [`@zetamat-ai/matsci-crystal-viewer-kit`](https://github.com/ZetaMat-AI/matsci-crystal-viewer-kit) — 3D crystal structure & phonon animation viewer
+- [`@zetamat-ai/matsci-plot-kit`](https://github.com/ZetaMat-AI/matsci-plot-kit) — Band/DOS, phonon, polar mechanical, optical & 2D/3D phase diagrams
+- [`@zetamat-ai/matsci-hypergraph-kit`](https://github.com/ZetaMat-AI/matsci-hypergraph-kit) — WebGL2 materials knowledge hypergraph viewer
+- [`@zetamat-ai/matsci-search-periodic-kit`](https://github.com/ZetaMat-AI/matsci-search-periodic-kit) — Interactive periodic table & materials search bar
 
-```bash
-pnpm install
-pnpm storybook        # Interactive Storybook 11 3D device showcase (port 6010)
-pnpm exec vp check    # Oxfmt + Oxlint
-pnpm typecheck        # TypeScript strict check
-pnpm build            # vp pack ESM + .d.ts + dist/style.css
-pnpm publint          # Package export contract check
-pnpm check            # Full verification pipeline
-```
-
-## License
-
-[MIT + NO CLAUDE License (MITNC-1.0)](./LICENSE)
+See [CONTRIBUTING.md](./CONTRIBUTING.md) and [CHANGELOG.md](./CHANGELOG.md). Licensed under [MIT + NO CLAUDE License (MITNC-1.0)](./LICENSE).

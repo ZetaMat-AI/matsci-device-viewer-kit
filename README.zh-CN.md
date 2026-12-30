@@ -1,29 +1,31 @@
+<img src="https://raw.githubusercontent.com/ZetaMat-AI/matsci-device-viewer-kit/main/docs/assets/logo.svg" width="52" height="52" align="left" alt="@zetamat-ai/matsci-device-viewer-kit logo" />
+
 # @zetamat-ai/matsci-device-viewer-kit
 
-[简体中文](./README.zh-CN.md) | [English](./README.md)
+[简体中文](./README.zh-CN.md) · [English](./README.md)
 
-面向钙钛矿太阳能电池、OLED、多层 RGB LED、交叉条形电极阵列、渐变纳米线与多层半导体薄膜体系的 React + Three.js 3D 器件垂直叠层结构查看器。
+[![npm](https://img.shields.io/npm/v/%40zetamat-ai%2Fmatsci-device-viewer-kit?style=flat-square)](https://www.npmjs.com/package/@zetamat-ai/matsci-device-viewer-kit)
+[![Storybook](https://img.shields.io/badge/Storybook-Live%20Demo-ff4785?style=flat-square)](https://zetamat-ai.github.io/matsci-device-viewer-kit/)
+[![CI](https://img.shields.io/github/actions/workflow/status/ZetaMat-AI/matsci-device-viewer-kit/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/ZetaMat-AI/matsci-device-viewer-kit/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/License-MITNC--1.0-dc2626?style=flat-square)](./LICENSE)
+
+面向钙钛矿光伏、OLED、多层 LED、正交电极阵列与半导体薄膜体系的 **React + Three.js** 3D 器件垂直叠层结构查看器。
+
+- **在线 Storybook 演示**：https://zetamat-ai.github.io/matsci-device-viewer-kit/ · **AI 索引**：[llms.txt](https://zetamat-ai.github.io/matsci-device-viewer-kit/llms.txt)
 
 ## 核心特性
 
-- **交互式正交 3D 叠层剖面**：视觉层厚自适应映射、点击抽屉式选中抽出、爆炸/还原补间视图（自动适配 `prefers-reduced-motion`）、高清 `CanvasTexture` 层表面文字贴图，以及 `light` / `dark` 双主题光照与面板。
-- **丰富的薄膜与图案化表达**：支持均质层、同层横向组分渐变区域（`gradient`）、量子点/荧光粉颗粒散点（`particle`）、交叉电极线阵（`line-array`）、像素岛阵列（`pixel-array`）、透明封装层与自发光层（`emission`）。
-- **宽版本 Three.js 兼容与按需渲染**：原生兼容 **`three` `>=0.152.0 <0.195.0`**（内置 `threeCompat` 统一 `r152–r194+` 色彩空间、物理光照亮度标尺与全槽位纹理/几何卸载释放），静止态零常驻渲染循环。
+- **正交 3D 叠层交互剖面**：相对层厚映射、点击抽屉式抽出高亮、爆炸/还原补间动画、高清层表面文字贴图及亮/暗双主题。
+- **丰富的薄膜与图案化图元**：支持均质层、横向组分渐变（`gradient`）、量子点/荧光颗粒散点（`particle`）、条形/像素电极阵列、透明封装层与自发光层。
+- **Three.js 宽版本兼容**：支持 `three >=0.152.0 <0.195.0`，内置跨版本色彩空间与物理光照强度归一化、按需渲染与完整 GPU 资源释放。
 
 ## 安装
 
 ```bash
-pnpm add @zetamat-ai/matsci-device-viewer-kit react react-dom three
-
-# 内部 @gnosys 镜像源使用方：
-# pnpm add @gnosys/matsci-device-viewer-kit react react-dom three
+pnpm add @zetamat-ai/matsci-device-viewer-kit three
 ```
 
-在宿主应用入口引入一次作用域样式表：
-
-```ts
-import '@zetamat-ai/matsci-device-viewer-kit/style.css';
-```
+Peer 依赖：`react >=18 <20`、`react-dom >=18 <20`、`three >=0.152.0 <0.195.0`。
 
 ## 快速上手
 
@@ -34,28 +36,50 @@ import {
 } from '@zetamat-ai/matsci-device-viewer-kit';
 import '@zetamat-ai/matsci-device-viewer-kit/style.css';
 
-export function DeviceStackCard({ layers }: { layers: readonly DeviceStructureLayerSpec[] }) {
-  return <DeviceStructureViewer layers={layers} minHeightPx={540} themeMode="light" />;
+const layers: DeviceStructureLayerSpec[] = [
+  {
+    id: 'glass',
+    name: '玻璃基底',
+    segmentHeight: 0.5,
+    displayColor: 0xdae8fc,
+    physics: {
+      typicalMaterial: 'SiO2 玻璃',
+      energyLevelOrWorkfunction: null,
+      typicalThicknessRange: '0.5 mm',
+    },
+    functionality: '透明刚性衬底与封装支撑。',
+  },
+  {
+    id: 'ito',
+    name: 'ITO 透明阳极',
+    segmentHeight: 0.18,
+    displayColor: 0x93c5fd,
+    physics: {
+      typicalMaterial: 'In2O3:Sn',
+      energyLevelOrWorkfunction: '-4.7 eV',
+      typicalThicknessRange: '150 nm',
+    },
+    functionality: '前表面透明导电电极。',
+  },
+];
+
+export function DeviceCard() {
+  return <DeviceStructureViewer layers={layers} minHeightPx={520} themeMode="light" />;
 }
 ```
 
-## 双域发布（开源 `@zetamat-ai` + 内部 `@gnosys`）
+## 子路径导出
 
-- 发布至开源 npm（`@zetamat-ai/matsci-device-viewer-kit`）：`pnpm release:publish:npm`
-- 发布至内部镜像源（`@gnosys/matsci-device-viewer-kit`）：复制 `.env.publish.example` 为 `.env.publish.local`（默认 `MIRROR_SCOPE=@gnosys`），运行 `pnpm release:publish:mirror`。
+| 子路径                                                 | 导出内容                                                                                         |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `@zetamat-ai/matsci-device-viewer-kit`（或 `/viewer`） | `DeviceStructureViewer`、`DeviceStructureCanvas`、`DeviceStructureLayerSpec`、`threeCompat` 工具 |
+| `@zetamat-ai/matsci-device-viewer-kit/style.css`       | `.mdvk-*` 作用域样式表（支持 `light` / `dark`）                                                  |
 
-## 开发与校验（Vite+ `vp` & Storybook 11）
+## ZetaMat-AI MatSci 开源矩阵与协议
 
-```bash
-pnpm install
-pnpm storybook        # 启动 Storybook 11 3D 器件多场景演示站（端口 6010）
-pnpm exec vp check    # Oxfmt + Oxlint 检查
-pnpm typecheck        # TypeScript 类型检查
-pnpm build            # vp pack 构建 ESM、.d.ts 与 dist/style.css
-pnpm publint          # 发包导出契约检查
-pnpm check            # 一键全链路门禁校验
-```
+- [`@zetamat-ai/matsci-crystal-viewer-kit`](https://github.com/ZetaMat-AI/matsci-crystal-viewer-kit) — 3D 晶体结构与声子动画查看器
+- [`@zetamat-ai/matsci-plot-kit`](https://github.com/ZetaMat-AI/matsci-plot-kit) — 能带/态密度、声子谱、力学极坐标、光学谱与多元相图
+- [`@zetamat-ai/matsci-hypergraph-kit`](https://github.com/ZetaMat-AI/matsci-hypergraph-kit) — WebGL2 材料知识图谱与超图组件库
+- [`@zetamat-ai/matsci-search-periodic-kit`](https://github.com/ZetaMat-AI/matsci-search-periodic-kit) — 交互式元素周期表与材料搜索栏
 
-## 开源协议
-
-[MIT + NO CLAUDE License (MITNC-1.0)](./LICENSE)
+详见 [贡献指南](./CONTRIBUTING.zh-CN.md) 与 [CHANGELOG.md](./CHANGELOG.md)。基于 [MIT + NO CLAUDE License (MITNC-1.0)](./LICENSE) 开源。
