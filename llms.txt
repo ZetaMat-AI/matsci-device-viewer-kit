@@ -1,0 +1,57 @@
+# @zetamat-ai/matsci-device-viewer-kit
+
+> Interactive React and Three.js (`>=0.152.0 <0.195.0`) 3D vertical device stack viewer for perovskite solar cells, OLEDs, multilayer LEDs, crossbar electrode arrays, and thin-film semiconductors.
+
+## Entrypoints
+
+- `@zetamat-ai/matsci-device-viewer-kit` (or `/viewer`): Exports `DeviceStructureViewer`, `DeviceStructureCanvas`, `DeviceStructureLayerSpec`, and `threeCompat` helpers.
+- `@zetamat-ai/matsci-device-viewer-kit/style.css`: Scoped `.mdvk-*` stylesheet (`light` and `dark` themes).
+
+## Layer Data Contract
+
+```ts
+type DeviceStructureLayerSpec = {
+  id: string;
+  name: string;
+  sceneLabel?: string;
+  segmentHeight: number; // Relative visual proportion (not raw physical thickness)
+  displayColor: number;  // 0xRRGGBB
+  regions?: readonly {
+    id: string;
+    name: string;
+    kind?: 'solid' | 'gradient' | 'particle';
+    widthRatio?: number;
+    placement?: 'full' | 'left' | 'right' | 'both_sides';
+    displayColor?: number;
+    gradient?: { fromColor: number; toColor: number; fromLabel?: string; toLabel?: string };
+    morphology?: string;
+    role?: string;
+    colorHint?: string;
+  }[];
+  pattern?: {
+    kind: 'line-array' | 'pixel-array';
+    orientation?: 'x' | 'z';
+    count?: number;
+    rows?: number;
+    columns?: number;
+    dutyRatio?: number;
+    coverageRatio?: number;
+    displayColor?: number;
+    opacity?: number;
+  };
+  visualStyle?: {
+    opacity?: number;
+    transparent?: boolean;
+    depthWrite?: boolean;
+    metalness?: number;
+    roughness?: number;
+    emission?: false | { color?: number; intensity?: number };
+  };
+  physics: {
+    typicalMaterial: string;
+    energyLevelOrWorkfunction: string | null;
+    typicalThicknessRange: string;
+  };
+  functionality: string;
+};
+```
