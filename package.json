@@ -1,6 +1,6 @@
 {
   "name": "@zetamat-ai/matsci-device-viewer-kit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Interactive React and Three.js 3D layered device stack viewer for perovskite solar cells, OLEDs, LEDs, and multilayer thin-film semiconductor architectures.",
   "keywords": [
     "device-structure",
